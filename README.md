@@ -86,14 +86,6 @@ py test_landrop.py
 
 The tests cover accept, decline, checksum errors, unsafe file names and interface access rules.
 
-## Limitations
-
-- Transfers are not encrypted.
-- The phone page has no password. Anyone on the same network can open it and download or delete files in `Downloads/LANDrop`. Use it only on a trusted network.
-
-## Team
-
-Shaban Faqar · Hashir Shahzad · Syed Ruidar Ali Shah · Muhammad Anus Manan Raja · Muhammad Azfar
 
 ## License
 
