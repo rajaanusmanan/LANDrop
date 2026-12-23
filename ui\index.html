@@ -1,0 +1,395 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>LANDrop · Send &amp; receive on your network</title>
+<style>
+:root{--purple:#FF5E7E;--blue:#FF8A4C;--cyan:#FFC857;--cream:#FFFFF0;--pink:#ffb36b;--ok:#4ff0c0;--bad:#f0445a;
+  --grad:linear-gradient(120deg,#FF5E7E,#FF8A4C 50%,#FFC857);--grad2:linear-gradient(135deg,#FF5E7E,#FF8A4C);
+  --font:"Plus Jakarta Sans",Inter,"Segoe UI",system-ui,-apple-system,Roboto,sans-serif}
+[data-theme=dark]{--bg:#17121c;--bg2:#241a29;--glass:rgba(255,248,240,.055);--glass2:rgba(255,248,240,.1);--line:rgba(255,248,240,.12);--tx:#fbf3ea;--mu:#baa9b6;--shadow:0 30px 80px rgba(10,3,8,.5);--ring:rgba(255,150,110,.22)}
+[data-theme=light]{--bg:#fff6ef;--bg2:#ffffff;--glass:rgba(255,255,255,.7);--glass2:#fff;--line:rgba(120,60,50,.12);--tx:#3b2230;--mu:#8f6c77;--shadow:0 30px 70px rgba(220,110,80,.16);--ring:rgba(255,130,100,.22)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}[hidden]{display:none!important}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:var(--font);color:var(--tx);background:var(--bg);min-height:100vh;display:flex;flex-direction:column;line-height:1.5;overflow-x:hidden;transition:background .4s,color .4s}
+button{font:inherit}.wrap{width:100%;max-width:1120px;margin:0 auto;padding:0 20px}
+/* living background */
+.bg{position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none}
+.bg i{position:absolute;border-radius:50%;filter:blur(100px);animation:drift 24s ease-in-out infinite}
+.bg i:nth-child(1){width:560px;height:560px;background:#e0405f;top:-200px;left:-160px;opacity:.5}
+.bg i:nth-child(2){width:500px;height:500px;background:#ff9a3c;bottom:-200px;right:-120px;opacity:.38;animation-delay:-8s}
+.bg i:nth-child(3){width:380px;height:380px;background:#ffb36b;top:35%;left:55%;opacity:.18;animation-delay:-15s}
+[data-theme=light] .bg i{opacity:.28!important}
+.bg::after{content:"";position:absolute;inset:0;background-image:radial-gradient(rgba(255,255,255,.07) 1px,transparent 1px);background-size:26px 26px;mask-image:radial-gradient(ellipse at 50% 30%,#000,transparent 75%);-webkit-mask-image:radial-gradient(ellipse at 50% 30%,#000,transparent 75%)}
+@keyframes drift{0%,100%{transform:translate(0,0) scale(1)}40%{transform:translate(70px,50px) scale(1.15)}70%{transform:translate(-50px,80px) scale(.9)}}
+
+/* top bar: logo | floating pill | chip */
+header{position:sticky;top:0;z-index:60;padding:14px 0}
+.bar{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:12px}
+.logo{display:flex;align-items:center;gap:11px;font-weight:800;font-size:1.25rem;letter-spacing:-.03em;text-decoration:none;color:inherit}
+.logo i{width:42px;height:42px;border-radius:14px;background:var(--grad);display:grid;place-items:center;box-shadow:0 10px 28px rgba(255,94,126,.5);animation:glow 4s ease-in-out infinite}
+@keyframes glow{50%{box-shadow:0 10px 40px rgba(255,200,87,.65)}}
+.logo svg{width:23px;height:23px;stroke:#fff;fill:none;stroke-width:2.3;stroke-linecap:round;stroke-linejoin:round}
+.pill{display:flex;gap:3px;padding:5px;border-radius:99px;background:var(--glass);border:1px solid var(--line);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);box-shadow:var(--shadow)}
+.pill button{all:unset;cursor:pointer;position:relative;padding:9px 20px;border-radius:99px;font-weight:700;font-size:.9rem;color:var(--mu);transition:.25s;display:flex;align-items:center;gap:7px}
+.pill button svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.pill button:hover{color:var(--tx)}.pill button.on{color:#fff;background:var(--grad2);box-shadow:0 8px 22px rgba(255,138,76,.5)}
+.badge{min-width:19px;height:19px;border-radius:10px;background:var(--bad);color:#fff;font-size:.7rem;display:none;place-items:center;padding:0 5px;animation:bounce 1s infinite}.badge.show{display:grid}
+@keyframes bounce{50%{transform:scale(1.25)}}
+.right{display:flex;justify-content:flex-end;align-items:center;gap:10px}
+.chip{display:flex;align-items:center;gap:9px;padding:8px 15px;border-radius:99px;background:var(--glass);border:1px solid var(--line);font-size:.82rem;color:var(--mu);cursor:pointer;max-width:250px;transition:.25s}.chip:hover{border-color:var(--blue)}
+.chip b{color:var(--tx);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dot{width:9px;height:9px;border-radius:50%;background:var(--ok);position:relative;flex:none}.dot::after{content:"";position:absolute;inset:0;border-radius:50%;background:inherit;animation:ping 1.8s infinite}.off .dot{background:var(--bad)}
+@keyframes ping{from{transform:scale(1);opacity:.8}to{transform:scale(3.4);opacity:0}}
+.ib{width:42px;height:42px;border-radius:50%;border:1px solid var(--line);background:var(--glass);color:var(--tx);display:grid;place-items:center;cursor:pointer;transition:.3s;flex:none}.ib:hover{transform:rotate(18deg) scale(1.08)}
+.ib svg{width:19px;height:19px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.sun{display:none}[data-theme=light] .sun{display:block}[data-theme=light] .moon{display:none}
+
+/* shared */
+.view{display:none;padding:26px 0 40px}.view.on{display:block;animation:rise .6s cubic-bezier(.2,.8,.2,1)}
+@keyframes rise{from{opacity:0;transform:translateY(26px)}to{opacity:1;transform:none}}@keyframes pop{from{opacity:0;transform:scale(.8)}to{opacity:1;transform:none}}
+.hero{text-align:center;margin:8px auto 30px;max-width:720px}
+.hero small{display:inline-flex;align-items:center;gap:8px;padding:6px 14px;border-radius:99px;background:var(--glass);border:1px solid var(--line);color:var(--mu);font-size:.78rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase}
+.hero h1{margin:14px 0 10px;font-size:clamp(2.2rem,6vw,3.7rem);line-height:1.04;letter-spacing:-.045em;font-weight:800}
+.hero h1 em{font-style:normal;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent;background-size:200% 100%;animation:flow 6s linear infinite}
+@keyframes flow{to{background-position:200% 0}}
+.hero p{margin:0 auto;color:var(--mu);font-size:1.05rem;max-width:520px}
+.card{border-radius:28px;background:var(--glass);border:1px solid var(--line);backdrop-filter:blur(22px);-webkit-backdrop-filter:blur(22px);padding:24px;box-shadow:var(--shadow);position:relative}
+.btn{border:0;cursor:pointer;font-weight:700;font-size:.92rem;color:#fff;background:var(--grad2);padding:12px 20px;border-radius:15px;transition:.25s;display:inline-flex;align-items:center;justify-content:center;gap:8px;white-space:nowrap}
+.btn:hover{transform:translateY(-2px);box-shadow:0 12px 30px rgba(255,138,76,.55)}.btn:active{transform:scale(.96)}
+.btn.ghost{background:var(--glass2);color:var(--tx);border:1px solid var(--line)}.btn.ghost:hover{box-shadow:none;border-color:var(--blue)}.btn.sm{padding:8px 14px;font-size:.82rem;border-radius:12px}
+.btn.red{background:rgba(255,107,125,.15);color:var(--bad)}.btn.red:hover{background:var(--bad);color:#fff;box-shadow:0 10px 24px rgba(255,107,125,.45)}
+.ic{width:17px;height:17px;stroke:currentColor;fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.label{font-size:.74rem;text-transform:uppercase;letter-spacing:.12em;color:var(--mu);font-weight:800;margin:0 0 12px}
+code,.k{font-family:Consolas,ui-monospace,monospace}.k{color:var(--cyan);font-weight:700}[data-theme=light] .k{color:#d6452f}
+
+/* SEND: radar stage + files */
+.send{display:grid;grid-template-columns:1.15fr 1fr;gap:22px;align-items:start}
+.stage{padding:18px 18px 22px;overflow:hidden}
+.radar{position:relative;width:min(100%,470px);aspect-ratio:1;margin:0 auto 46px}
+.radar .rg{position:absolute;border-radius:50%;border:1.5px solid var(--ring);inset:0}
+.radar .rg:nth-child(2){inset:14%}.radar .rg:nth-child(3){inset:30%}
+.radar .sweep{position:absolute;inset:0;border-radius:50%;background:conic-gradient(from 0deg,rgba(255,200,87,.0) 0 70%,rgba(255,200,87,.28) 100%);animation:spin 4.5s linear infinite;mask-image:radial-gradient(circle,transparent 0 12%,#000 13%);-webkit-mask-image:radial-gradient(circle,transparent 0 12%,#000 13%)}
+@keyframes spin{to{transform:rotate(360deg)}}
+.me{position:absolute;left:50%;top:50%;width:92px;height:92px;transform:translate(-50%,-50%);border-radius:50%;background:var(--grad);display:grid;place-items:center;box-shadow:0 0 0 8px rgba(255,94,126,.18),0 0 50px rgba(255,200,87,.5);z-index:3}
+.me svg{width:38px;height:38px;stroke:#fff;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.me::before,.me::after{content:"";position:absolute;inset:0;border-radius:50%;border:2px solid var(--cyan);animation:wave 3s ease-out infinite}.me::after{animation-delay:1.5s}
+@keyframes bw{from{transform:scale(.8);opacity:.9}to{transform:scale(1.7);opacity:0}}@keyframes wave{from{transform:scale(1);opacity:.8}to{transform:scale(2.6);opacity:0}}
+.mename{position:absolute;left:50%;top:calc(50% + 62px);transform:translateX(-50%);font-weight:800;font-size:.85rem;white-space:nowrap;z-index:3;padding:3px 10px;border-radius:99px;background:var(--bg2);border:1px solid var(--line)}
+.pb{position:absolute;transform:translate(-50%,-50%);z-index:4;animation:pop .5s cubic-bezier(.2,.9,.3,1.3) both}
+.pb button{all:unset;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:6px;animation:bob 4s ease-in-out infinite}
+.pb:nth-child(odd) button{animation-delay:-1.6s}
+@keyframes bob{50%{transform:translateY(-7px)}}
+.pb .av{width:64px;height:64px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:800;font-size:1.5rem;box-shadow:0 12px 30px rgba(0,0,0,.35),inset 0 0 0 3px rgba(255,255,255,.25);transition:.3s;position:relative}
+.pb button:hover .av{transform:scale(1.18)}
+.pb.ready .av::after{content:"";position:absolute;inset:-7px;border-radius:50%;border:2px dashed var(--cyan);animation:spin 6s linear infinite}
+.pb b{font-size:.82rem;max-width:108px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:3px 10px;border-radius:99px;background:var(--bg2);border:1px solid var(--line)}
+.pb small{font-size:.68rem;color:var(--mu);margin-top:-3px}
+.pb.pulse .av{animation:throb .5s}@keyframes throb{50%{transform:scale(1.35)}}
+.hint{text-align:center;color:var(--mu);font-size:.92rem;margin:14px 0 0}.hint b{color:var(--tx)}
+.add{display:flex;gap:10px;margin-top:16px;flex-wrap:wrap}
+input.f{flex:1;min-width:150px;height:44px;border-radius:14px;background:var(--glass2);border:1px solid var(--line);color:var(--tx);padding:0 15px;font:inherit;font-size:.92rem;outline:none;transition:.2s}input.f:focus{border-color:var(--blue);box-shadow:0 0 0 4px rgba(255,138,76,.18)}
+#drop{border-radius:22px;padding:34px 16px;text-align:center;cursor:pointer;border:2px dashed var(--line);transition:.3s;position:relative;overflow:hidden}
+#drop::before{content:"";position:absolute;inset:0;background:var(--grad);opacity:0;transition:.3s}
+#drop:hover,#drop.over{border-color:var(--cyan);transform:translateY(-3px)}#drop:hover::before,#drop.over::before{opacity:.13}#drop>*{position:relative}
+#drop.shake{animation:shake .5s;border-color:var(--bad)}@keyframes shake{20%,60%{transform:translateX(-9px)}40%,80%{transform:translateX(9px)}}
+.up-ic{width:70px;height:70px;margin:0 auto 12px;border-radius:24px;background:var(--grad);display:grid;place-items:center;animation:float 3s ease-in-out infinite;box-shadow:0 16px 38px rgba(255,138,76,.5)}
+.up-ic svg{width:32px;height:32px;stroke:#fff;fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}@keyframes float{50%{transform:translateY(-9px) rotate(-4deg)}}
+#drop h3{margin:0 0 3px;font-size:1.15rem}#drop p{margin:0;color:var(--mu);font-size:.88rem}
+.sel{margin-top:14px;display:grid;gap:8px;max-height:260px;overflow:auto}
+.it{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:15px;background:var(--glass2);border:1px solid var(--line);animation:pop .3s both}
+.fi{width:38px;height:38px;border-radius:11px;background:var(--grad2);display:grid;place-items:center;color:#fff;font-size:.62rem;font-weight:800;flex:none;text-transform:uppercase}
+.it b{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:.9rem}.it small{color:var(--mu);flex:none}
+.x{all:unset;cursor:pointer;width:26px;height:26px;border-radius:9px;display:grid;place-items:center;color:var(--mu);flex:none}.x:hover{background:rgba(255,107,125,.2);color:var(--bad)}
+.sum{display:flex;justify-content:space-between;align-items:center;margin-top:12px;color:var(--mu);font-size:.88rem}
+
+/* activity */
+.act{display:flex;gap:14px;align-items:center;padding:14px;border-radius:18px;background:var(--glass2);border:1px solid var(--line);margin-bottom:10px;animation:pop .35s both}
+.ai{width:44px;height:44px;border-radius:14px;display:grid;place-items:center;color:#fff;flex:none}.ai.send{background:var(--grad2)}.ai.receive{background:linear-gradient(135deg,#FF8A4C,#FFC857)}
+.am{flex:1;min-width:0}.at{display:flex;justify-content:space-between;gap:10px;font-size:.92rem}.at b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.at span{color:var(--mu);font-size:.82rem;flex:none}
+.bar2{height:8px;border-radius:9px;background:var(--line);margin:8px 0 5px;overflow:hidden}.bar2 i{display:block;height:100%;width:0;border-radius:9px;background:var(--grad);transition:width .4s;position:relative}
+.bar2 i::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent,rgba(255,255,255,.6),transparent);animation:sh 1.1s infinite}
+.bar2.done i{background:var(--ok)}.bar2.fail i{background:var(--bad)}.bar2.wait i{background:var(--mu);opacity:.5}.bar2.done i::after,.bar2.fail i::after,.bar2.wait i::after{display:none}
+@keyframes sh{from{transform:translateX(-100%)}to{transform:translateX(100%)}}.am small{color:var(--mu);font-size:.78rem}
+
+/* RECEIVE */
+.rhero{display:grid;place-items:center;text-align:center;padding:38px 20px 34px;overflow:hidden}
+.beacon{position:relative;width:110px;height:110px;margin-bottom:34px}
+.beacon i{position:absolute;inset:0;border-radius:50%;border:2px solid var(--purple);animation:bw 3.2s ease-out infinite;opacity:0}.beacon i:nth-child(2){animation-delay:1.06s;border-color:var(--blue)}.beacon i:nth-child(3){animation-delay:2.12s;border-color:var(--cyan)}
+.beacon b{position:absolute;inset:24px;border-radius:50%;background:var(--grad);display:grid;place-items:center;box-shadow:0 14px 40px rgba(255,94,126,.6)}.beacon svg{width:34px;height:34px;stroke:#fff;fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.rhero h2{margin:0;font-size:1.7rem;letter-spacing:-.03em}.rhero h2 span{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+.rhero p{margin:6px 0 0;color:var(--mu)}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:18px 0}
+.stat{padding:18px;border-radius:22px;background:var(--glass);border:1px solid var(--line);text-align:center}.stat b{display:block;font-size:1.5rem;letter-spacing:-.02em}.stat span{color:var(--mu);font-size:.8rem}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.row2{display:flex;align-items:center;justify-content:space-between;gap:14px}
+.sw{position:relative;width:54px;height:30px;flex:none}.sw input{opacity:0;position:absolute;inset:0;cursor:pointer;z-index:2;margin:0}.sw span{position:absolute;inset:0;border-radius:99px;background:var(--line);transition:.3s}
+.sw span::after{content:"";position:absolute;left:3px;top:3px;width:24px;height:24px;border-radius:50%;background:#fff;transition:.3s;box-shadow:0 2px 8px rgba(0,0,0,.3)}.sw input:checked+span{background:var(--grad2)}.sw input:checked+span::after{transform:translateX(24px)}
+.path{display:flex;align-items:center;gap:10px;padding:11px 14px;border-radius:14px;background:var(--glass2);border:1px solid var(--line);margin-top:12px;overflow:hidden}
+.path code{flex:1;font-size:.86rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sub{margin:26px 0 12px;font-size:.76rem;text-transform:uppercase;letter-spacing:.12em;color:var(--mu);font-weight:800}
+
+/* history / how */
+table{width:100%;border-collapse:collapse;font-size:.9rem}th{text-align:left;color:var(--mu);font-size:.72rem;text-transform:uppercase;letter-spacing:.1em;padding:0 10px 10px}td{padding:12px 10px;border-top:1px solid var(--line)}
+td.nm{max-width:240px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600}.tp{padding:4px 11px;border-radius:99px;font-size:.74rem;font-weight:800;background:rgba(79,240,192,.16);color:var(--ok)}.tp.declined{background:rgba(255,107,125,.16);color:var(--bad)}
+.tw{overflow-x:auto}.none{padding:26px 10px;text-align:center;color:var(--mu)}
+.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;position:relative}
+.stp{padding:22px 18px;border-radius:24px;background:var(--glass);border:1px solid var(--line);transition:.35s;position:relative;overflow:hidden}.stp:hover{transform:translateY(-8px) rotate(-.6deg);border-color:var(--blue)}
+.stp .n{width:44px;height:44px;border-radius:14px;background:var(--grad2);display:grid;place-items:center;font-weight:800;color:#fff;margin-bottom:12px;box-shadow:0 10px 24px rgba(255,138,76,.45)}
+.stp em{display:inline-block;margin-bottom:8px;font-style:normal;font-size:.7rem;font-weight:800;color:var(--cyan);letter-spacing:.08em;text-transform:uppercase}[data-theme=light] .stp em{color:#d6452f}
+.stp h3{margin:0 0 5px}.stp p{margin:0;color:var(--mu);font-size:.86rem}
+.seq{width:100%;height:auto;display:block}
+
+/* modal / toast */
+#modal{position:fixed;inset:0;z-index:90;display:none;place-items:center;background:rgba(18,12,20,.72);backdrop-filter:blur(10px);padding:18px}#modal.show{display:grid}
+.dlg{width:min(480px,100%);border-radius:32px;background:var(--bg2);border:1px solid var(--line);padding:30px;box-shadow:0 40px 100px rgba(0,0,0,.55);animation:pop .4s cubic-bezier(.2,.9,.3,1.3);position:relative;overflow:hidden}
+.dlg::before{content:"";position:absolute;left:0;right:0;top:0;height:5px;background:var(--grad)}
+.dlg .top{display:flex;gap:16px;align-items:center;margin-bottom:14px}.dlg .top .av{width:62px;height:62px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:800;font-size:1.5rem;flex:none}
+.dlg h3{margin:0;font-size:1.18rem;line-height:1.25}.dlg p{margin:3px 0 0;color:var(--mu);font-size:.9rem}
+.flist{max-height:170px;overflow:auto;border-radius:16px;background:var(--glass);padding:6px 14px;margin:14px 0}.flist div{display:flex;justify-content:space-between;gap:10px;padding:8px 0;font-size:.88rem;border-bottom:1px solid var(--line)}.flist div:last-child{border:0}.flist span{color:var(--mu);flex:none}.flist b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600}
+.go{display:flex;gap:10px;margin-top:16px}.go .btn{flex:1;padding:14px}.left{color:var(--mu);font-size:.8rem;text-align:center;margin-top:12px}
+#toasts{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);display:flex;flex-direction:column;gap:8px;z-index:99;width:max-content;max-width:92vw}
+.toast{padding:13px 20px;border-radius:16px;background:var(--bg2);color:var(--tx);border:1px solid var(--line);box-shadow:var(--shadow);font-size:.9rem;font-weight:700;animation:tin .4s cubic-bezier(.2,.9,.3,1.2) both}.toast.ok{border-color:var(--ok)}.toast.err{border-color:var(--bad)}
+@keyframes tin{from{opacity:0;transform:translateY(26px) scale(.9)}to{opacity:1;transform:none}}
+#ov{position:fixed;inset:0;z-index:80;display:none;place-items:center;background:rgba(23,18,28,.85);backdrop-filter:blur(10px);font-size:1.7rem;font-weight:800;text-align:center;color:#fff}#ov.show{display:grid}#ov div{padding:54px 64px;border:3px dashed var(--cyan);border-radius:34px;animation:pop .3s}
+
+footer{margin-top:auto;padding:26px 0 30px;border-top:1px solid var(--line)}
+.ft{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;color:var(--mu);font-size:.85rem}
+.ft nav{display:flex;gap:18px}.ft nav button{all:unset;cursor:pointer}.ft nav button:hover{color:var(--tx)}
+.tags{display:flex;gap:8px;flex-wrap:wrap}.tags span{padding:4px 12px;border-radius:99px;background:var(--glass);border:1px solid var(--line);font-size:.74rem;font-weight:700}
+
+@media(max-width:900px){.send,.two{grid-template-columns:1fr}.steps{grid-template-columns:1fr 1fr}.bar{grid-template-columns:auto 1fr}.chip{display:none}
+  .pill{grid-column:1/-1;grid-row:2;justify-content:space-between;overflow-x:auto}.pill button{padding:9px 12px;flex:1;justify-content:center}.pill button span.t{display:none}.pill button.on span.t{display:inline}}
+@media(max-width:520px){.pb b{font-size:.72rem;max-width:84px}.pb small{display:none}.mename{top:calc(50% + 48px);font-size:.72rem}.steps{grid-template-columns:1fr}.stats{grid-template-columns:1fr}.card{padding:18px;border-radius:24px}.pb .av{width:54px;height:54px}.me{width:76px;height:76px}.dlg{padding:22px}}
+@media(prefers-reduced-motion:reduce){*{animation-duration:.01s!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="bg"><i></i><i></i><i></i></div>
+
+<header><div class="wrap bar">
+  <a class="logo" href="#send"><i><svg viewBox="0 0 24 24"><path d="M5 12.55a11 11 0 0 1 14.08 0M1.42 9a16 16 0 0 1 21.16 0M8.53 16.11a6 6 0 0 1 6.95 0"/><circle cx="12" cy="20" r="1"/></svg></i>LANDrop</a>
+  <nav class="pill" id="tabs">
+    <button data-v="send" class="on"><svg viewBox="0 0 24 24"><path d="M22 2 11 13M22 2l-7 20-4-9-9-4z"/></svg><span class="t">Send</span></button>
+    <button data-v="receive"><svg viewBox="0 0 24 24"><path d="M12 4v12m0 0 5-5m-5 5-5-5M4 20h16"/></svg><span class="t">Receive</span><span class="badge" id="badge">0</span></button>
+    <button data-v="history"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span class="t">History</span></button>
+    <button data-v="how"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 2.5-3 4M12 17.5v.01"/></svg><span class="t">How it works</span></button>
+  </nav>
+  <div class="right">
+    <div class="chip" id="me" title="Click to rename this device"><span class="dot"></span><b id="meName">…</b><span id="meIp"></span></div>
+    <button class="ib" id="theme" aria-label="Theme"><svg class="moon" viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg><svg class="sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
+  </div>
+</div></header>
+
+<main class="wrap">
+<!-- ============ SEND ============ -->
+<section class="view on" id="v-send">
+  <div class="hero"><small>✦ Same Wi-Fi · No cloud · No cables</small><h1>Share files with <em>anyone nearby</em></h1><p>Pick your files, tap a device on the radar, and they fly across your network. Phones appear too once they open the phone page.</p></div>
+  <div class="send">
+    <div class="card stage">
+      <p class="label" style="text-align:center">Nearby devices</p>
+      <div class="radar" id="radar">
+        <div class="rg"></div><div class="rg"></div><div class="rg"></div><div class="sweep"></div>
+        <div class="me"><svg viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="13" rx="2"/><path d="M8 21h8M12 17v4"/></svg></div><div class="mename" id="radarMe">You</div>
+        <div id="peers"></div>
+      </div>
+      <p class="hint" id="radarTxt"><b>Searching…</b></p>
+      <div class="add"><input class="f" id="ip" placeholder="Not showing up? Type its IP, e.g. 192.168.1.7"><button class="btn ghost" id="addPeer"><svg class="ic" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Add</button></div>
+    </div>
+    <div class="card">
+      <p class="label">Your files</p>
+      <div id="drop"><div class="up-ic"><svg viewBox="0 0 24 24"><path d="M12 16V4m0 0L7 9m5-5 5 5M4 16v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></svg></div><h3>Choose files</h3><p>click here, or drag &amp; drop anywhere</p></div>
+      <div class="sel" id="sel"></div>
+      <div class="sum" id="sum" hidden><span id="sumTxt"></span><button class="btn ghost sm" id="clear">Clear all</button></div>
+    </div>
+  </div>
+  <div class="sub" id="sendSub" hidden>Sending</div><div id="sendAct"></div>
+</section>
+
+<!-- ============ RECEIVE ============ -->
+<section class="view" id="v-receive">
+  <div class="card rhero">
+    <div class="beacon"><i></i><i></i><i></i><b><svg viewBox="0 0 24 24"><path d="M12 4v12m0 0 5-5m-5 5-5-5M4 20h16"/></svg></b></div>
+    <h2>Visible to everyone as <span id="rName">…</span></h2>
+    <p>Keep LANDrop open. When someone sends you files, you decide to accept.</p>
+  </div>
+  <div class="stats">
+    <div class="stat"><b class="k" id="rAddr">–</b><span>TCP address</span></div>
+    <div class="stat"><b class="k" id="rUdp">–</b><span>UDP discovery port</span></div>
+    <div class="stat"><b id="rCount">0</b><span>files received this session</span></div>
+  </div>
+  <div class="two">
+    <div class="card">
+      <div class="row2"><div><b>Ask before accepting</b><div style="color:var(--mu);font-size:.86rem">Off = receive from anyone automatically</div></div><label class="sw"><input type="checkbox" id="ask"><span></span></label></div>
+      <p class="label" style="margin-top:24px">Files are saved to</p>
+      <div class="path"><svg class="ic" viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg><code id="saveDir"></code></div>
+      <div style="margin-top:14px"><button class="btn" id="openDir"><svg class="ic" viewBox="0 0 24 24"><path d="M14 3h7v7M21 3l-9 9M19 14v5a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h5"/></svg>Open folder</button></div>
+    </div>
+    <div class="card">
+      <b>📱 Using a phone?</b>
+      <div style="color:var(--mu);font-size:.88rem;margin:4px 0 6px">Open this address in the phone browser (same Wi-Fi) to send files here or download from this folder.</div>
+      <div class="path"><code id="phoneUrl"></code><button class="btn sm" id="copyUrl">Copy</button></div>
+    </div>
+  </div>
+  <div class="sub" id="recSub" hidden>Receiving</div><div id="recAct"></div>
+</section>
+
+<!-- ============ HISTORY ============ -->
+<section class="view" id="v-history">
+  <div class="hero"><small>Activity</small><h1>Transfer <em>history</em></h1><p>Everything sent and received since LANDrop started.</p></div>
+  <div class="card"><div class="row2" style="margin-bottom:14px"><b id="hCount">0 transfers</b><button class="btn ghost sm" id="clrHist">Clear</button></div>
+  <div class="tw"><table><thead><tr><th></th><th>File</th><th>Device</th><th>Size</th><th>When</th><th>Status</th></tr></thead><tbody id="hist"></tbody></table></div><div class="none" id="hNone">Nothing yet. Send something!</div></div>
+</section>
+
+<!-- ============ HOW ============ -->
+<section class="view" id="v-how">
+  <div class="hero"><small>Under the hood</small><h1>How <em>LANDrop</em> works</h1><p>Every computer runs the same program: a server and a client at the same time.</p></div>
+  <div class="steps">
+    <div class="stp"><div class="n">1</div><em>UDP broadcast</em><h3>Discover</h3><p>Every 2 seconds each device shouts "I am here, port 5001" to the whole LAN and listens for others.</p></div>
+    <div class="stp"><div class="n">2</div><em>TCP</em><h3>Offer</h3><p>The sender connects to the receiver and sends the list of file names and sizes.</p></div>
+    <div class="stp"><div class="n">3</div><em>User decision</em><h3>Accept</h3><p>The receiver taps Accept or Decline. Nothing is stored before that.</p></div>
+    <div class="stp"><div class="n">4</div><em>TCP stream</em><h3>Transfer</h3><p>Files flow in 64 KB chunks with a SHA-256 checksum. Damaged files are rejected.</p></div>
+  </div>
+  <div class="card" style="margin-top:20px"><p class="label">Message sequence</p>
+    <svg class="seq" viewBox="0 0 760 330" role="img" aria-label="Sequence of discovery, offer, accept and transfer" fill="none" font-size="13">
+      <defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="10" markerHeight="10" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#FF5E7E"/></marker></defs>
+      <rect x="40" y="16" width="150" height="38" rx="19" fill="#FF5E7E" fill-opacity=".2" stroke="#FF5E7E" stroke-width="1.5"/><text x="115" y="40" text-anchor="middle" font-weight="700" fill="var(--tx)">Sender</text>
+      <rect x="570" y="16" width="150" height="38" rx="19" fill="#FFC857" fill-opacity=".2" stroke="#FFC857" stroke-width="1.5"/><text x="645" y="40" text-anchor="middle" font-weight="700" fill="var(--tx)">Receiver</text>
+      <line x1="115" y1="54" x2="115" y2="320" stroke="var(--line)" stroke-width="2" stroke-dasharray="5 6"/><line x1="645" y1="54" x2="645" y2="320" stroke="var(--line)" stroke-width="2" stroke-dasharray="5 6"/>
+      <path d="M645 90H122" stroke="#FF5E7E" stroke-width="1.8" marker-end="url(#ar)"/><text x="380" y="82" text-anchor="middle" fill="var(--mu)">UDP broadcast: "LANDrop, name, TCP port 5001"</text>
+      <path d="M115 140H638" stroke="#FF5E7E" stroke-width="1.8" marker-end="url(#ar)"/><text x="380" y="132" text-anchor="middle" fill="var(--mu)">TCP OFFER: from, file names, sizes</text>
+      <rect x="470" y="156" width="170" height="26" rx="13" fill="#FFB86B" fill-opacity=".25"/><text x="555" y="174" text-anchor="middle" fill="var(--tx)" font-size="12">user taps Accept</text>
+      <path d="M645 205H122" stroke="#FF5E7E" stroke-width="1.8" marker-end="url(#ar)"/><text x="380" y="197" text-anchor="middle" fill="var(--mu)">ACCEPT (or DECLINE)</text>
+      <path d="M115 250H638" stroke="#FFC857" stroke-width="3" marker-end="url(#ar)"/><text x="380" y="242" text-anchor="middle" fill="var(--mu)">per file: header, bytes in 64 KB chunks, SHA-256</text>
+      <path d="M645 296H122" stroke="#FF5E7E" stroke-width="1.8" marker-end="url(#ar)"/><text x="380" y="288" text-anchor="middle" fill="var(--mu)">DONE (file saved in Downloads/LANDrop)</text>
+    </svg></div>
+  <div class="card" style="margin-top:18px"><p class="label">Ports used</p><div class="tw"><table><thead><tr><th>Port</th><th>Protocol</th><th>Purpose</th></tr></thead><tbody>
+    <tr><td class="k" id="pt1"></td><td>TCP</td><td>File transfer between computers (raw sockets, listen / accept, one thread per sender)</td></tr>
+    <tr><td class="k" id="pt2"></td><td>UDP</td><td>Device discovery by broadcast</td></tr>
+    <tr><td class="k" id="pt3"></td><td>HTTP</td><td>This page (reachable only from this computer)</td></tr>
+    <tr><td class="k" id="pt4"></td><td>HTTP</td><td>Phone page, for phones that cannot run LANDrop</td></tr></tbody></table></div></div>
+</section>
+</main>
+
+<footer><div class="wrap ft">
+  <span><b style="color:var(--tx)">LANDrop</b> · Computer Networks PBL · v6.9</span>
+  <div class="tags"><span>TCP sockets</span><span>UDP broadcast</span><span>Multi-threaded</span><span>SHA-256</span></div>
+  <nav><button data-go="send">Send</button><button data-go="receive">Receive</button><button data-go="history">History</button><button data-go="how">How it works</button></nav>
+</div></footer>
+
+<div id="modal"><div class="dlg" id="dlg"></div></div><div id="ov"><div>⬆️<br>Drop files to add them</div></div><div id="toasts"></div>
+
+<script>
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const hs=n=>{for(const u of['B','KB','MB','GB']){if(n<1024)return(u==='B'?n:n.toFixed(1))+' '+u;n/=1024}return n.toFixed(1)+' TB'};
+const ago=t=>{const s=Math.max(0,Date.now()/1000-t);return s<60?'just now':s<3600?Math.floor(s/60)+' min ago':s<86400?Math.floor(s/3600)+' h ago':Math.floor(s/86400)+' d ago'};
+const GR=['#FF5E7E,#FF8A4C','#FF8A4C,#FFC857','#e0405f,#ffb36b','#14b8a6,#4ff0c0','#ffa94d,#FF5E7E','#8b5cf6,#FF5E7E'];
+const grad=n=>{let h=0;for(const c of n)h=(h*31+c.charCodeAt(0))>>>0;return`linear-gradient(135deg,${GR[h%GR.length]})`};
+const UP='<svg class="ic" viewBox="0 0 24 24"><path d="M12 19V5m0 0-5 5m5-5 5 5"/></svg>',DN='<svg class="ic" viewBox="0 0 24 24"><path d="M12 5v14m0 0 5-5m-5 5-5-5"/></svg>';
+let S=null,sel=[],view='send',last={},recvDone=0;const dismissed=new Set();
+
+async function api(path,body){const r=await fetch(path,{method:'POST',headers:{'Content-Type':'application/json','X-LANDrop':'1'},body:JSON.stringify(body||{})});
+  const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error||('HTTP '+r.status));return j}
+function toast(m,t='ok'){const e=document.createElement('div');e.className='toast '+t;e.textContent=m;$('#toasts').appendChild(e);setTimeout(()=>{e.style.transition='.4s';e.style.opacity=0;setTimeout(()=>e.remove(),400)},3300)}
+
+function go(v){view=v;$$('.view').forEach(e=>e.classList.toggle('on',e.id==='v-'+v));$$('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));history.replaceState(null,'','#'+v);scrollTo(0,0)}
+$$('#tabs button').forEach(b=>b.onclick=()=>go(b.dataset.v));$$('[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go));
+try{const t=localStorage.getItem('theme');if(t)document.documentElement.dataset.theme=t}catch(e){}
+$('#theme').onclick=()=>{const d=document.documentElement,n=d.dataset.theme==='dark'?'light':'dark';d.dataset.theme=n;try{localStorage.setItem('theme',n)}catch(e){}};
+if(['send','receive','history','how'].includes(location.hash.slice(1)))go(location.hash.slice(1));
+$('#me').onclick=async()=>{const n=prompt('Device name (others will see this):',S?S.device.name:'');if(n&&n.trim()){await api('/api/settings',{name:n.trim()});poll()}};
+
+/* files */
+const ext=n=>(n.split('.').pop()||'').slice(0,4);
+function renderSel(){
+  $('#sel').innerHTML=sel.map((f,i)=>`<div class="it"><div class="fi">${esc(ext(f.name))}</div><b title="${esc(f.path)}">${esc(f.name)}</b><small>${hs(f.size)}</small><button class="x" data-i="${i}" aria-label="Remove">✕</button></div>`).join('');
+  $('#sum').hidden=!sel.length;$('#sumTxt').textContent=sel.length+' file'+(sel.length>1?'s':'')+' · '+hs(sel.reduce((a,f)=>a+f.size,0));
+  $('#drop h3').textContent=sel.length?'Add more files':'Choose files';last.peers=null;if(S)renderPeers()}
+$('#sel').onclick=e=>{const b=e.target.closest('.x');if(b){sel.splice(+b.dataset.i,1);renderSel()}};
+$('#clear').onclick=()=>{sel=[];renderSel()};
+function addFiles(list){for(const f of list)if(!sel.some(x=>x.path===f.path))sel.push(f);renderSel()}
+$('#drop').onclick=async()=>{try{const r=await api('/api/pick-files');addFiles(r.files)}catch(e){toast(e.message,'err')}};
+async function stage(file){const r=await fetch('/api/stage',{method:'POST',headers:{'X-LANDrop':'1','X-Filename':encodeURIComponent(file.name)},body:file});const j=await r.json();if(!r.ok)throw new Error(j.error);return j}
+let dc=0;
+addEventListener('dragenter',e=>{e.preventDefault();if(view!=='send')go('send');dc++;$('#ov').classList.add('show')});
+addEventListener('dragleave',e=>{e.preventDefault();if(--dc<=0){dc=0;$('#ov').classList.remove('show')}});
+addEventListener('dragover',e=>e.preventDefault());
+addEventListener('drop',async e=>{e.preventDefault();dc=0;$('#ov').classList.remove('show');
+  for(const f of e.dataTransfer.files){try{addFiles([await stage(f)])}catch(x){toast(x.message,'err')}}});
+
+/* radar */
+function renderPeers(){
+  const ps=[...S.peers,...(S.phones||[]).map(p=>({...p,port:0,phone:true}))],k=JSON.stringify(ps)+sel.length;if(k===last.peers)return;last.peers=k;
+  $('#radarTxt').innerHTML=!ps.length?'<b>Searching…</b> open LANDrop on the other computer (same Wi-Fi).':sel.length?`<b>Tap a device</b> to send ${sel.length} file${sel.length>1?'s':''}.`:`<b>${ps.length} device${ps.length>1?'s':''} found.</b> Now choose files, then tap a device.`;
+  const n=ps.length;
+  $('#peers').innerHTML=ps.map((p,i)=>{
+    const a=(-90+i*360/n+(n>1?0:35))*Math.PI/180,r=n<=3?38:(i%2?30:41);
+    return`<div class="pb ${sel.length?'ready':''}" style="left:${50+r*Math.cos(a)}%;top:${50+r*Math.sin(a)}%;animation-delay:${i*.08}s"><button data-ip="${esc(p.ip)}" data-port="${p.port}" data-name="${esc(p.name)}" ${p.phone?'data-phone="1"':''}><div class="av" style="background:${grad(p.name)}">${p.phone?'📱':esc(p.name[0].toUpperCase())}</div><b>${esc(p.name)}</b><small>${esc(p.ip)}${p.phone?' · phone page':p.manual?' · manual':''}</small></button></div>`}).join('')}
+$('#peers').onclick=async e=>{const b=e.target.closest('button[data-ip]');if(!b)return;
+  if(!sel.length){const d=$('#drop');d.classList.remove('shake');void d.offsetWidth;d.classList.add('shake');return toast('Choose files first, then tap a device','err')}
+  b.parentElement.classList.add('pulse');
+  if(b.dataset.phone){const ph=sel.map(f=>f.path);try{await api('/api/share-phone',{ip:b.dataset.ip,paths:ph});toast('Request sent to '+b.dataset.name+'. Waiting for them to accept…');sel=sel.filter(f=>!ph.includes(f.path));renderSel()}catch(x){toast(x.message,'err')}return}
+  const paths=sel.map(f=>f.path);try{await api('/api/send',{ip:b.dataset.ip,port:+b.dataset.port,paths});toast('Request sent to '+b.dataset.name+'. Waiting for them to accept…');sel=sel.filter(f=>!paths.includes(f.path));renderSel()}catch(x){toast(x.message,'err')}};
+$('#addPeer').onclick=async()=>{const ip=$('#ip').value.trim();if(!ip)return;try{const r=await api('/api/add-peer',{ip});toast('Found '+r.name);$('#ip').value='';poll()}catch(e){toast('Could not reach that device: '+e.message,'err')}};
+$('#ip').onkeydown=e=>{if(e.key==='Enter')$('#addPeer').click()};
+
+/* activity */
+function renderAct(box,sub,list){
+  sub.hidden=!list.length;const have=new Map([...box.children].map(c=>[c.dataset.id,c]));
+  list.forEach(t=>{let el=have.get(t.id);have.delete(t.id);
+    if(!el){el=document.createElement('div');el.className='act';el.dataset.id=t.id;
+      el.innerHTML=`<div class="ai ${t.dir}">${t.dir==='send'?UP:DN}</div><div class="am"><div class="at"><b></b><span></span></div><div class="bar2"><i></i></div><small></small></div>`;box.appendChild(el)}
+    const pct=t.total?Math.min(100,t.done/t.total*100):100,bar=el.querySelector('.bar2');
+    el.querySelector('b').textContent=t.label;
+    const st={waiting:t.dir==='send'?'Waiting for '+t.peer+'…':'Waiting…',transferring:Math.round(pct)+'% · '+hs(t.speed)+'/s',done:'✔ Done',declined:'Declined',failed:'Failed'}[t.status]||t.status;
+    el.querySelector('.at span').textContent=st;
+    el.querySelector('small').textContent=(t.dir==='send'?'To ':'From ')+t.peer+' · '+t.count+' file'+(t.count>1?'s':'')+' · '+hs(t.total)+(t.error?' · '+t.error:'');
+    bar.className='bar2 '+(t.status==='done'?'done':t.status==='failed'||t.status==='declined'?'fail':t.status==='waiting'?'wait':'');
+    bar.firstElementChild.style.width=(t.status==='done'||t.status==='waiting'?100:pct)+'%';
+    const p=last['st'+t.id];if(p&&p!==t.status){if(t.status==='done')toast((t.dir==='send'?'Sent ':'Received ')+t.label);if(t.status==='declined')toast(t.peer+' declined','err');if(t.status==='failed')toast('Transfer failed: '+t.error,'err')}
+    last['st'+t.id]=t.status});
+  have.forEach(el=>el.remove())}
+
+/* history */
+function renderHist(){
+  const k=JSON.stringify(S.history.map(h=>h.t+h.status));if(k===last.hist)return;last.hist=k;
+  $('#hCount').textContent=S.history.length+' transfer'+(S.history.length===1?'':'s');$('#hNone').hidden=!!S.history.length;
+  $('#hist').innerHTML=S.history.map(h=>`<tr><td>${h.dir==='send'?UP:DN}</td><td class="nm" title="${esc(h.name)}">${esc(h.name)}</td><td>${esc(h.peer)}</td><td>${hs(h.size)}</td><td>${ago(h.t)}</td><td><span class="tp ${h.status}">${h.status==='done'?(h.dir==='send'?'Sent':'Received'):'Declined'}</span></td></tr>`).join('')}
+$('#clrHist').onclick=async()=>{await api('/api/clear-history');poll()};
+
+/* incoming dialog */
+function renderModal(){
+  const inc=S.incoming.filter(x=>!dismissed.has(x.id)),o=inc[0];$('#badge').textContent=inc.length;$('#badge').classList.toggle('show',inc.length>0);
+  if(!o){$('#modal').classList.remove('show');last.modal='';return}
+  $('#modal').classList.add('show');const key=o.id+'|'+inc.length;
+  if(last.modal!==key){last.modal=key;
+    $('#dlg').innerHTML=`<div class="top"><div class="av" style="background:${grad(o.from)}">${esc(o.from[0].toUpperCase())}</div><div><h3>${esc(o.from)} wants to send you ${o.files.length} file${o.files.length>1?'s':''}</h3><p>${hs(o.total)} · from ${esc(o.ip)}</p></div></div>
+    <div class="flist">${o.files.slice(0,30).map(f=>`<div><b>${esc(f.name)}</b><span>${hs(f.size)}</span></div>`).join('')}${o.files.length>30?`<div><b>… and ${o.files.length-30} more</b></div>`:''}</div>
+    <div class="path"><svg class="ic" viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg><code>Downloads/LANDrop</code></div>
+    <div class="go"><button class="btn red" id="no">Decline</button><button class="btn" id="yes">Accept</button></div><div class="left" id="left"></div>`;
+    $('#yes').onclick=()=>reply(o.id,true);$('#no').onclick=()=>reply(o.id,false)}
+  $('#left').textContent='Request expires in '+o.left+' s'}
+async function reply(id,accept){dismissed.add(id);$('#modal').classList.remove('show');last.modal='';try{await api('/api/respond',{id,accept});if(accept)toast('Receiving…');poll()}catch(e){toast(e.message,'err')}}
+
+$('#ask').onchange=async e=>{await api('/api/settings',{ask:e.target.checked});toast(e.target.checked?'You will be asked before receiving':'Receiving automatically from anyone')};
+$('#openDir').onclick=async()=>{try{await api('/api/open-folder')}catch(e){toast(e.message,'err')}};
+$('#copyUrl').onclick=async()=>{try{await navigator.clipboard.writeText($('#phoneUrl').textContent);toast('Address copied')}catch(e){toast('Select and copy the address','err')}};
+
+async function poll(){
+  try{S=await (await fetch('/api/state',{cache:'no-store'})).json();$('#me').classList.remove('off')}
+  catch(e){$('#me').classList.add('off');$('#meName').textContent='Offline';return}
+  const d=S.device;$('#meName').textContent=d.name;$('#meIp').textContent='· '+d.ip;$('#radarMe').textContent=d.name+' (you)';
+  $('#rName').textContent=d.name;$('#rAddr').textContent=d.ip+':'+d.tcp;$('#rUdp').textContent=d.udp;
+  $('#saveDir').textContent=S.save_dir;$('#phoneUrl').textContent=d.web?`http://${d.ip}:${d.web}`:'Phone page is off';
+  if(document.activeElement!==$('#ask'))$('#ask').checked=S.ask;
+  [d.tcp,d.udp,d.ui,d.web||'off'].forEach((p,i)=>$('#pt'+(i+1)).textContent=p);
+  const rec=S.transfers.filter(t=>t.dir==='receive');
+  $('#rCount').textContent=S.history.filter(h=>h.dir==='receive'&&h.status==='done').length;
+  renderPeers();renderModal();renderHist();
+  renderAct($('#sendAct'),$('#sendSub'),S.transfers.filter(t=>t.dir==='send'));renderAct($('#recAct'),$('#recSub'),rec);
+  const rcv=S.incoming.filter(x=>!dismissed.has(x.id)).length;document.title=rcv?'(!) LANDrop · incoming files':'LANDrop · Send & receive on your network'}
+renderSel();poll();setInterval(poll,1000);
+</script>
+</body>
+</html>
