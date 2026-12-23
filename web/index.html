@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="en" data-theme="dark"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#17121c">
+<title>LANDrop · Phone</title>
+<style>
+:root{--grad:linear-gradient(120deg,#FF5E7E,#FF8A4C 50%,#FFC857);--grad2:linear-gradient(135deg,#FF5E7E,#FF8A4C);--ok:#4ff0c0;--bad:#f0445a;--font:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+[data-theme=dark]{--bg:#17121c;--bg2:#241a29;--glass:rgba(255,248,240,.06);--glass2:rgba(255,248,240,.1);--line:rgba(255,248,240,.13);--tx:#fbf3ea;--mu:#baa9b6}
+[data-theme=light]{--bg:#fff6ef;--bg2:#fff;--glass:rgba(255,255,255,.75);--glass2:#fff;--line:rgba(120,60,50,.13);--tx:#3b2230;--mu:#8f6c77}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}html{overflow-x:hidden;max-width:100%}[hidden]{display:none!important}
+body{margin:0;max-width:100vw;font-family:var(--font);background:var(--bg);color:var(--tx);min-height:100vh;padding-bottom:96px;overflow-x:hidden;line-height:1.45}
+.bg{position:fixed;inset:0;z-index:-1;overflow:hidden}.bg i{position:absolute;border-radius:50%;filter:blur(80px);animation:dr 22s ease-in-out infinite}
+.bg i:nth-child(1){width:380px;height:380px;background:#e0405f;top:-130px;left:-110px;opacity:.5}.bg i:nth-child(2){width:340px;height:340px;background:#ff9a3c;bottom:-120px;right:-100px;opacity:.35;animation-delay:-9s}
+[data-theme=light] .bg i{opacity:.25!important}@keyframes dr{50%{transform:translate(40px,50px) scale(1.15)}}
+header{display:flex;align-items:center;gap:10px;padding:16px 18px;padding-top:max(16px,env(safe-area-inset-top))}
+.logo{display:flex;align-items:center;gap:10px;font-weight:800;font-size:1.2rem;flex:1;min-width:0}.logo i{width:38px;height:38px;border-radius:12px;background:var(--grad);display:grid;place-items:center;box-shadow:0 8px 22px rgba(255,94,126,.5)}
+svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}.logo svg{stroke:#fff}
+.chipn{display:flex;align-items:center;gap:7px;max-width:128px;min-width:0;flex:none;padding:8px 12px;border-radius:99px;border:1px solid var(--line);background:var(--glass);color:var(--tx);font:inherit;font-size:.82rem}.chipn b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.chipn .dot{margin:0}
+.ib{width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:var(--glass);color:var(--tx);display:grid;place-items:center}.sun{display:none}[data-theme=light] .sun{display:block}[data-theme=light] .moon{display:none}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--ok);margin-right:6px;box-shadow:0 0 0 0 rgba(79,240,192,.6);animation:pg 1.8s infinite}.off .dot{background:var(--bad);animation:none}@keyframes pg{to{box-shadow:0 0 0 9px rgba(79,240,192,0)}}
+main{padding:0 16px;max-width:620px;margin:0 auto}
+.hero{text-align:center;margin:6px 0 20px}.hero h1{margin:0 0 6px;font-size:2rem;letter-spacing:-.04em;line-height:1.08}.hero h1 em{font-style:normal;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero p{margin:0;color:var(--mu);font-size:.95rem}.pc{display:inline-block;margin-top:10px;padding:5px 13px;border-radius:99px;background:var(--glass);border:1px solid var(--line);font-size:.78rem;color:var(--mu)}
+.view{display:none}.view.on{display:block;animation:rise .5s cubic-bezier(.2,.8,.2,1)}@keyframes rise{from{opacity:0;transform:translateY(20px)}}@keyframes pop{from{opacity:0;transform:scale(.9)}}
+.card{border-radius:26px;background:var(--glass);border:1px solid var(--line);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);padding:18px;margin-bottom:16px}
+.btn{border:0;font:inherit;font-weight:700;color:#fff;background:var(--grad2);padding:13px 18px;border-radius:15px;display:inline-flex;align-items:center;justify-content:center;gap:8px}.btn:active{transform:scale(.96)}.btn:disabled{opacity:.5}.btn.full{width:100%;font-size:1rem;padding:15px}
+.btn.ghost{background:var(--glass2);color:var(--tx);border:1px solid var(--line)}.btn.sm{padding:9px 13px;font-size:.84rem;border-radius:12px}
+#drop{border-radius:22px;padding:32px 14px;text-align:center;border:2px dashed var(--line);position:relative;overflow:hidden}
+.up{width:68px;height:68px;margin:0 auto 10px;border-radius:22px;background:var(--grad);display:grid;place-items:center;animation:fl 3s ease-in-out infinite;box-shadow:0 14px 34px rgba(255,138,76,.5)}.up svg{stroke:#fff;width:30px;height:30px}@keyframes fl{50%{transform:translateY(-8px) rotate(-4deg)}}
+#drop h3{margin:0 0 2px;font-size:1.1rem}#drop p{margin:0;color:var(--mu);font-size:.86rem}
+.lbl{font-size:.72rem;text-transform:uppercase;letter-spacing:.12em;color:var(--mu);font-weight:800;margin:0 0 12px}
+.it{display:flex;align-items:center;gap:12px;padding:11px;border-radius:16px;background:var(--glass2);border:1px solid var(--line);margin-bottom:9px;animation:pop .3s both}
+.fi{width:44px;height:44px;border-radius:13px;background:var(--grad2);display:grid;place-items:center;color:#fff;font-size:.65rem;font-weight:800;text-transform:uppercase;flex:none;overflow:hidden}.fi img{width:100%;height:100%;object-fit:cover}
+.im{flex:1;min-width:0}.im b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:.92rem}.im small{color:var(--mu);font-size:.78rem}
+.bar{height:7px;border-radius:9px;background:var(--line);margin-top:7px;overflow:hidden}.bar i{display:block;height:100%;width:0;background:var(--grad);border-radius:9px;transition:width .2s}.bar.done i{background:var(--ok)}.bar.fail i{background:var(--bad)}
+.x{border:0;background:transparent;color:var(--mu);width:34px;height:34px;border-radius:10px;font-size:1rem}.x:active{background:rgba(255,107,125,.2);color:var(--bad)}
+
+.radar{position:relative;width:min(100%,320px);aspect-ratio:1;margin:0 auto 38px;contain:layout}
+.radar .rg{position:absolute;border-radius:50%;border:1.5px solid rgba(255,150,110,.25);inset:0}.radar .rg:nth-child(2){inset:15%}.radar .rg:nth-child(3){inset:32%}
+.sweep{position:absolute;inset:0;border-radius:50%;clip-path:circle(50%);background:conic-gradient(rgba(255,200,87,0) 0 72%,rgba(255,200,87,.25) 100%);animation:spin 4.5s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}
+.me{position:absolute;left:50%;top:50%;width:64px;height:64px;transform:translate(-50%,-50%);border-radius:50%;background:var(--grad);display:grid;place-items:center;box-shadow:0 0 0 6px rgba(255,94,126,.18),0 0 34px rgba(255,200,87,.45);z-index:3}.me svg{stroke:#fff;width:28px;height:28px}
+.me::before{content:"";position:absolute;inset:0;border-radius:50%;border:2px solid #FFC857;animation:wv 3s ease-out infinite}@keyframes wv{from{transform:scale(1);opacity:.8}to{transform:scale(2.4);opacity:0}}
+.pb{position:absolute;transform:translate(-50%,-50%);z-index:4;animation:pop .45s both}
+.pb button{all:unset;display:flex;flex-direction:column;align-items:center;gap:4px}
+.pb .av{width:54px;height:54px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:800;font-size:1.25rem;box-shadow:0 8px 22px rgba(0,0,0,.35),inset 0 0 0 3px rgba(255,255,255,.22);position:relative;transition:.25s}
+.pb.sel .av{transform:scale(1.18);box-shadow:0 0 0 4px #FFC857,0 0 28px rgba(255,200,87,.7)}
+.pb.sel .av::after{content:"✓";position:absolute;right:-6px;top:-6px;width:22px;height:22px;border-radius:50%;background:var(--ok);color:#10261f;font-size:.75rem;display:grid;place-items:center;font-weight:900}
+.pb b{font-size:.72rem;max-width:88px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:2px 9px;border-radius:99px;background:var(--bg2);border:1px solid var(--line)}
+.hint{text-align:center;color:var(--mu);font-size:.9rem;margin:0}.hint b{color:var(--tx)}
+#modal{position:fixed;inset:0;z-index:90;display:none;align-items:flex-end;justify-content:center;background:rgba(18,12,20,.72);backdrop-filter:blur(8px);padding:14px}#modal.show{display:flex}
+.dlg{width:calc(100vw - 28px);max-width:480px;border-radius:30px;background:var(--bg2);border:1px solid var(--line);padding:24px;box-shadow:0 30px 80px rgba(0,0,0,.55);animation:up .4s cubic-bezier(.2,.9,.3,1.1);position:relative;overflow:hidden;margin-bottom:max(0px,env(safe-area-inset-bottom))}
+.dlg::before{content:"";position:absolute;left:0;right:0;top:0;height:5px;background:var(--grad)}@keyframes up{from{transform:translateY(60px);opacity:0}}
+.dlg .top{display:flex;gap:14px;align-items:center;margin-bottom:12px}.dlg .av{width:56px;height:56px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:800;font-size:1.4rem;flex:none}
+.dlg h3{margin:0;font-size:1.1rem;line-height:1.25}.dlg p{margin:3px 0 0;color:var(--mu);font-size:.88rem}
+.flist{max-height:150px;overflow:auto;border-radius:16px;background:var(--glass);padding:4px 14px;margin:12px 0}.flist div{display:flex;justify-content:space-between;gap:10px;padding:8px 0;font-size:.88rem;border-bottom:1px solid var(--line)}.flist div:last-child{border:0}.flist span{color:var(--mu);flex:none}.flist b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600}
+.go{display:flex;gap:10px;margin-top:14px}.go .btn{flex:1;padding:15px}.btn.red{background:rgba(240,68,90,.16);color:#f0445a}.left{color:var(--mu);font-size:.8rem;text-align:center;margin-top:10px}
+a.dl{text-decoration:none}
+.rh{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:8px}.rh .lbl{margin:0}
+.x{flex:none;width:34px;height:34px;border-radius:50%;border:1px solid var(--line);background:var(--glass2);color:var(--mu);font-size:1.1rem;line-height:1;display:grid;place-items:center;cursor:pointer;padding:0}.x:active{background:rgba(255,94,126,.25);color:#fff}
+.none{text-align:center;color:var(--mu);padding:26px 10px}
+input.s{width:100%;height:46px;border-radius:14px;background:var(--glass2);border:1px solid var(--line);color:var(--tx);padding:0 14px;font:inherit;margin-bottom:12px;outline:none}
+nav{position:fixed;left:0;right:0;bottom:0;z-index:50;display:flex;gap:8px;padding:10px 16px calc(10px + env(safe-area-inset-bottom));background:var(--bg2);border-top:1px solid var(--line)}
+nav button{flex:1;border:0;font:inherit;font-weight:800;font-size:.95rem;color:var(--mu);background:transparent;padding:12px;border-radius:16px;display:flex;align-items:center;justify-content:center;gap:8px;position:relative}
+nav button.on{color:#fff;background:var(--grad2);box-shadow:0 8px 22px rgba(255,138,76,.45)}
+.bd{min-width:20px;height:20px;border-radius:10px;background:var(--bad);color:#fff;font-size:.72rem;display:none;place-items:center;padding:0 5px}.bd.show{display:grid}
+#toasts{position:fixed;left:50%;transform:translateX(-50%);bottom:96px;z-index:99;display:flex;flex-direction:column;gap:8px;width:max-content;max-width:92vw}
+.toast{padding:12px 18px;border-radius:15px;background:var(--bg2);border:1px solid var(--line);font-weight:700;font-size:.9rem;animation:rise .35s both}.toast.ok{border-color:var(--ok)}.toast.err{border-color:var(--bad)}
+</style></head><body>
+<div class="bg"><i></i><i></i></div>
+<header><div class="logo"><i><svg viewBox="0 0 24 24"><path d="M5 12.55a11 11 0 0 1 14.08 0M1.42 9a16 16 0 0 1 21.16 0M8.53 16.11a6 6 0 0 1 6.95 0"/><circle cx="12" cy="20" r="1"/></svg></i>LANDrop</div>
+<button class="chipn" id="nm" title="Change the name shown on the laptop"><span class="dot"></span><b id="nmTxt"></b><svg viewBox="0 0 24 24" style="width:14px;height:14px"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg></button>
+<button class="ib" id="theme" aria-label="Theme"><svg class="moon" viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg><svg class="sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button></header>
+<main>
+<section class="view on" id="v-send">
+  <div class="hero"><h1>Send to <em>a device</em></h1><p>Tap a device on the radar, then choose your files.</p><span class="pc" id="conn"><span class="dot"></span><span id="connTxt">connected</span></span></div>
+  <div class="card"><div class="radar" id="radar"><div class="rg"></div><div class="rg"></div><div class="rg"></div><div class="sweep"></div><div class="me"><svg viewBox="0 0 24 24"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M11 18h2"/></svg></div><div id="peers"></div></div><p class="hint" id="hint"></p></div>
+  <div class="card"><div id="drop" role="button"><div class="up"><svg viewBox="0 0 24 24"><path d="M12 16V4m0 0L7 9m5-5 5 5M4 16v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></svg></div><h3 id="dropH">Tap to choose files</h3><p>photos, videos, documents…</p></div>
+  <input type="file" id="pick" multiple hidden></div>
+  <div id="queue"></div>
+</section>
+<section class="view" id="v-receive">
+  <div class="hero"><h1>Files for <em>this phone</em></h1><p>When someone sends you files, a request pops up here. Accepted files are saved by your browser.</p></div>
+  <div class="card"><div class="rh"><p class="lbl" id="cnt">Received</p><button class="btn ghost sm" id="clr" hidden>Clear all</button></div><div id="list"></div><div class="none" id="none">Nothing received yet.<br>Ask someone to tap your phone on their radar.</div></div>
+</section>
+</main>
+<nav><button data-v="send" class="on"><svg viewBox="0 0 24 24"><path d="M12 19V5m0 0-6 6m6-6 6 6"/></svg>Send</button><button data-v="receive"><svg viewBox="0 0 24 24"><path d="M12 5v14m0 0 6-6m-6 6-6-6"/></svg>Receive<span class="bd" id="bd">0</span></button></nav>
+<div id="ver" style="text-align:center;color:var(--mu);font-size:.72rem;margin:6px 0 12px"></div><div id="modal"><div class="dlg" id="dlg"></div></div><div id="toasts"></div>
+<script>
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const hs=n=>{for(const u of['B','KB','MB','GB']){if(n<1024)return(u==='B'?n:n.toFixed(1))+' '+u;n/=1024}return n.toFixed(1)+' TB'};
+const ext=n=>(n.split('.').pop()||'').slice(0,4),isImg=n=>/\.(jpe?g|png|gif|webp|bmp)$/i.test(n);
+function toast(m,t='ok'){const e=document.createElement('div');e.className='toast '+t;e.textContent=m;$('#toasts').appendChild(e);setTimeout(()=>e.remove(),3200)}
+try{const t=localStorage.getItem('theme');if(t)document.documentElement.dataset.theme=t}catch(e){}
+$('#theme').onclick=()=>{const d=document.documentElement,n=d.dataset.theme==='dark'?'light':'dark';d.dataset.theme=n;try{localStorage.setItem('theme',n)}catch(e){}};
+function go(v){$$('.view').forEach(e=>e.classList.toggle('on',e.id==='v-'+v));$$('nav button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));if(v==='receive'){markSeen()}}
+$$('nav button').forEach(b=>b.onclick=()=>go(b.dataset.v));
+/* ---- radar ---- */
+const GR=['#FF5E7E,#FF8A4C','#FF8A4C,#FFC857','#e0405f,#ffb36b','#14b8a6,#4ff0c0','#ffa94d,#FF5E7E','#8b5cf6,#FF5E7E'];
+const grad=n=>{let h=0;for(const c of n)h=(h*31+c.charCodeAt(0))>>>0;return`linear-gradient(135deg,${GR[h%GR.length]})`};
+let devs=[],cur='self';
+const curDev=()=>devs.find(d=>d.key===cur)||devs[0];
+async function loadDevs(){
+  try{const r=await fetch('/api/devices',{cache:'no-store'});if(!r.ok){$('#hint').innerHTML='<b>The laptop is running an old LANDrop.</b> Close it and start START_LANDROP.bat again.';$('#ver').textContent='laptop version: old';return}
+    const j=await r.json();$('#ver').textContent='LANDrop v'+j.version;
+    devs=[{key:'self',name:j.host.name,ip:j.host.ip,icon:'💻',tag:'this laptop'},
+      ...j.peers.map(p=>({key:'peer|'+p.ip+'|'+p.port,name:p.name,ip:p.ip,icon:p.name[0].toUpperCase(),tag:'computer'})),
+      ...j.phones.map(p=>({key:'phone|'+p.ip,name:p.name,ip:p.ip,icon:'📱',tag:'phone'}))]}catch(e){return}
+  if(!devs.some(d=>d.key===cur))cur='self';drawRadar()}
+let sig='';
+function drawRadar(){
+  const n=devs.length,s=JSON.stringify(devs.map(d=>[d.key,d.name]))+cur;if(s===sig)return;sig=s;
+  $('#peers').innerHTML=devs.map((d,i)=>{const a=(-90+i*360/n+(n>1?0:0))*Math.PI/180,r=n<=2?36:(i%2?30:40);
+    return`<div class="pb ${d.key===cur?'sel':''}" style="left:${50+r*Math.cos(a)}%;top:${50+r*Math.sin(a)}%"><button data-k="${esc(d.key)}"><div class="av" style="background:${grad(d.name)}">${d.icon}</div><b>${esc(d.name)}</b></button></div>`}).join('');
+  const c=curDev();$('#hint').innerHTML=c?`Sending to <b>${esc(c.name)}</b> <span style="opacity:.7">(${c.tag})</span>`:'Looking for devices…';
+  $('#dropH').textContent=c?'Tap to send to '+c.name:'Tap to choose files'}
+$('#peers').onclick=e=>{const b=e.target.closest('button[data-k]');if(b){cur=b.dataset.k;drawRadar()}};
+loadDevs();setInterval(loadDevs,3000);
+/* ---- send ---- */
+$('#drop').onclick=()=>$('#pick').click();
+$('#pick').onchange=e=>{[...e.target.files].forEach(upload);e.target.value=''};
+async function upload(file){
+  const tgt=curDev()||{key:'self',name:'laptop'};
+  const el=document.createElement('div');el.className='it';
+  el.innerHTML=`<div class="fi">${esc(ext(file.name))}</div><div class="im"><b>${esc(file.name)}</b><small>Reading… ${hs(file.size)} → ${esc(tgt.name)}</small><div class="bar"><i></i></div></div>`;
+  $('#queue').prepend(el);const sm=el.querySelector('small'),bar=el.querySelector('.bar'),fill=bar.firstElementChild;
+  let data;try{data=await file.arrayBuffer()}catch(e){sm.textContent='Could not read file';bar.className='bar fail';fill.style.width='100%';return}   // read first: avoids Android ERR_UPLOAD_FILE_CHANGED
+  const x=new XMLHttpRequest();x.open('POST','/upload');x.setRequestHeader('X-Filename',encodeURIComponent(file.name));x.setRequestHeader('X-Target',encodeURIComponent(tgt.key));
+  x.upload.onprogress=e=>{if(e.lengthComputable&&tgt.key!=='self'){fill.style.width=e.loaded/e.total*100+'%';sm.textContent=Math.round(e.loaded/e.total*100)+'% · '+hs(file.size)}};
+  x.onload=()=>{if(x.status===200){let j={};try{j=JSON.parse(x.responseText)}catch(e){}
+    if(j.id){fill.style.width='100%';bar.className='bar';sm.textContent='⏳ Waiting for '+tgt.name+' to accept…';track(j.id,tgt.name,file,sm,bar,fill)}
+    else{fill.style.width='100%';bar.className='bar done';sm.textContent='✔ Sent to '+tgt.name+' · '+hs(file.size);toast('Sent '+file.name)}load()}else{bar.className='bar fail';fill.style.width='100%';let m=x.status===403?'Declined':'Failed';try{m=JSON.parse(x.responseText).error}catch(e){}sm.textContent='✖ '+m}};
+  x.onerror=()=>{bar.className='bar fail';fill.style.width='100%';sm.textContent='✖ Connection lost. Is LANDrop still running on the laptop?'};
+  if(tgt.key==='self'){sm.textContent='⏳ Waiting for '+tgt.name+' to accept…'}
+  x.send(data)}
+function track(id,name,file,sm,bar,fill){let n=0;const iv=setInterval(async()=>{
+  if(++n>120){clearInterval(iv);return}
+  try{const t=await (await fetch('/api/tstatus?id='+id,{cache:'no-store'})).json();
+    if(t.status==='transferring'){bar.className='bar';fill.style.width=(t.total?t.done/t.total*100:0)+'%';sm.textContent='Sending to '+name+'… '+Math.round(t.total?t.done/t.total*100:0)+'%'}
+    else if(t.status==='done'){clearInterval(iv);fill.style.width='100%';bar.className='bar done';sm.textContent='✔ Delivered to '+name;toast('Delivered to '+name)}
+    else if(t.status==='declined'){clearInterval(iv);bar.className='bar fail';fill.style.width='100%';sm.textContent='✖ '+name+' declined';toast(name+' declined','err')}
+    else if(t.status==='failed'||t.status==='unknown'){clearInterval(iv);bar.className='bar fail';fill.style.width='100%';sm.textContent='✖ '+(t.error||'Failed')}}catch(e){}},1000)}
+/* ---- receive: Accept / Decline popup, like on the laptop ---- */
+let myName='',online=true,recv=[],seenN=0,dismissed=new Set(),lastKey='';
+try{myName=localStorage.getItem('devname')||'';recv=JSON.parse(localStorage.getItem('recv')||'[]');seenN=+localStorage.getItem('seenN')||recv.length}catch(e){}
+function showName(){$('#nmTxt').textContent=myName||'Name me'}
+$('#nm').onclick=()=>{const n=prompt('Name shown on other devices:',myName);if(n!==null){myName=n.trim().slice(0,30);try{localStorage.setItem('devname',myName)}catch(e){}showName();poll();toast('Name saved')}};showName();
+const load=()=>renderRecv();
+function saveRecv(){try{localStorage.setItem('recv',JSON.stringify(recv.slice(0,60)))}catch(e){}}
+function markSeen(){seenN=recv.length;try{localStorage.setItem('seenN',seenN)}catch(e){}renderRecv()}
+function renderRecv(){
+  const nw=Math.max(0,recv.length-seenN),onR=$('#v-receive').classList.contains('on');$('#bd').textContent=nw;$('#bd').classList.toggle('show',nw>0&&!onR);
+  $('#cnt').textContent=recv.length+' received';$('#none').hidden=!!recv.length;$('#clr').hidden=!recv.length;
+  $('#list').innerHTML=recv.map((f,i)=>`<div class="it"><div class="fi">${isImg(f.name)?`<img loading="lazy" src="${f.url}" alt="">`:esc(ext(f.name))}</div><div class="im"><b>${esc(f.name)}</b><small>${hs(f.size)} · from ${esc(f.from)}</small></div><a class="btn sm dl" href="${f.url}" download="${esc(f.name)}">Save</a><button class="x" data-i="${i}" aria-label="Remove from list" title="Remove from list">&times;</button></div>`).join('')}
+function renderModal(inc){
+  const o=inc.filter(x=>!dismissed.has(x.id))[0];
+  if(!o){$('#modal').classList.remove('show');lastKey='';return}
+  $('#modal').classList.add('show');
+  if(lastKey!==o.id){lastKey=o.id;
+    $('#dlg').innerHTML=`<div class="top"><div class="av" style="background:${grad(o.from)}">${esc(o.from[0].toUpperCase())}</div><div><h3>${esc(o.from)} wants to send you ${o.files.length} file${o.files.length>1?'s':''}</h3><p>${hs(o.total)}</p></div></div>
+    <div class="flist">${o.files.slice(0,30).map(f=>`<div><b>${esc(f.name)}</b><span>${hs(f.size)}</span></div>`).join('')}</div>
+    <div class="go"><button class="btn red" id="no">Decline</button><button class="btn" id="yes">Accept</button></div><div class="left" id="left"></div>`;
+    $('#yes').onclick=()=>answer(o,true);$('#no').onclick=()=>answer(o,false)}
+  $('#left').textContent='Request expires in '+o.left+' s'}
+async function answer(o,accept){
+  dismissed.add(o.id);$('#modal').classList.remove('show');lastKey='';
+  try{const r=await fetch('/api/inbox/respond',{method:'POST',headers:{'Content-Type':'application/json','X-Device-Name':encodeURIComponent(myName)},body:JSON.stringify({id:o.id,accept})});
+    const j=await r.json();if(!r.ok)return toast(j.error||'Request expired','err');
+    if(accept){j.files.forEach((f,i)=>{recv.unshift({name:f.name,size:f.size,url:f.url,from:o.from,t:Date.now()});setTimeout(()=>{const a=document.createElement('a');a.href=f.url;a.download=f.name;document.body.appendChild(a);a.click();a.remove()},i*900)});
+      saveRecv();renderRecv();toast('Receiving '+j.files.length+' file'+(j.files.length>1?'s':'')+'…')}}catch(e){toast('Could not answer','err')}}
+async function poll(){
+  try{const r=await fetch('/api/inbox',{cache:'no-store',headers:{'X-Device-Name':encodeURIComponent(myName)}});if(!r.ok)throw 0;renderModal(await r.json());online=true}catch(e){online=false}
+  $('#conn').classList.toggle('off',!online);$('#connTxt').textContent=online?'connected to laptop':'laptop not reachable'}
+function afterRemove(){seenN=Math.min(seenN,recv.length);try{localStorage.setItem('seenN',seenN)}catch(e){}saveRecv();renderRecv()}
+$('#list').addEventListener('click',e=>{const b=e.target.closest('.x');if(!b)return;recv.splice(+b.dataset.i,1);afterRemove()});
+$('#clr').addEventListener('click',()=>{if(recv.length&&confirm('Remove all '+recv.length+' items from this list?\n(Files already saved on your phone are not deleted.)')){recv=[];afterRemove()}});
+renderRecv();poll();setInterval(poll,1000);
+</script></body></html>
